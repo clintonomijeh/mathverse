@@ -21,6 +21,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 <div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🎯</div><b>Target Sum</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🧊</div><b>Math Merge</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">⚖️</div><b>Balance Scale</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🎚️</div><b>Close Enough</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🔐</div><b>Number Grid</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🛡️</div><b>Factor Capture</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🐍</div><b>Equation Snake</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🫧</div><b>Venn Sort</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">📐</div><b>Angle Shot</b></div><div style="padding:18px;border:1px solid #536b9a;border-radius:16px;background:#142448;text-align:center"><div style="font-size:30px">🌉</div><b>Sequence Bridge</b></div>
 </section>
 </main><script>
+
 (function(){
 'use strict';
 const G=[
@@ -42,18 +43,21 @@ function save(){try{localStorage.setItem('mv-save',JSON.stringify({xp:S.xp,coins
 function top(){return '<header class="top"><div class="brand"><div class="logo">∑</div><div>MATHVERSE<small>ARCADE UNIVERSE</small></div></div><div class="actions"><span class="chip">✦ '+S.coins+' coins</span><button class="btn" id="theme">'+(S.theme==='light'?'☾':'☼')+'</button></div></header>'}
 function theme(){S.theme=S.theme==='light'?'dark':'light';save();home()}
 function home(){S.id=null;document.body.classList.toggle('light',S.theme==='light');app.innerHTML=top()+'<section class="profilebar"><div class="avatar">👨🏽‍🚀</div><div class="profiledata"><b>Clinton Omijeh</b><small>LEVEL 1 · '+S.xp+' XP EARNED</small><div class="xpbar"><i></i></div></div><div class="wallet"><span class="chip">🪙 '+S.coins+'</span><span class="chip gem">💎 0</span></div></section><section class="hero"><div class="eyebrow">WELCOME TO YOUR ARCADE UNIVERSE</div><h1>MathVerse</h1><p>Play beyond numbers. Think faster. Think smarter.</p><div class="stats"><div class="stat"><b>'+S.xp+'</b><span>EXPERIENCE XP</span></div><div class="stat"><b>'+S.played+'</b><span>GAMES PLAYED</span></div><div class="stat"><b>'+S.best+'</b><span>BEST STREAK</span></div></div></section><div class="rankcard"><span>🏆 &nbsp; GLOBAL RANK<br><small>Keep playing to climb the leaderboard</small></span><strong>UNRANKED</strong></div><div class="head"><div><h2>Explore the worlds</h2><p>Ten portals. Ten different ways to master mathematics.</p></div><span class="chip">10 WORLDS</span></div><section class="grid">'+G.map(g=>'<button class="portal" data-id="'+g[0]+'" style="--a:'+g[5]+'"><div class="portal-top"><span class="ico">'+g[2]+'</span><span class="tag">'+g[3]+'</span></div><h3>'+g[1]+'</h3><p>'+g[4]+'</p><div class="enter">ENTER WORLD　↗</div></button>').join('')+'</section><div class="challengebar">⚡ READY FOR THE NEXT CHALLENGE? &nbsp; ›</div><nav class="bottomnav"><button class="active"><b>⌂</b>HOME</button><button><b>🎮</b>GAMES</button><button><b>▥</b>STATS</button><button><b>🏆</b>AWARDS</button><button><b>⚔</b>VERSUS</button></nav><div class="footer">MATHVERSE · THINK BEYOND THE OBVIOUS · PROGRESS SAVED ON THIS DEVICE</div>';$('[id=theme]').onclick=theme;app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id))}function prime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true}function square(n){return Math.sqrt(n)%1===0}
-function makeQ(id){let a,b,n,ans,opts;switch(id){
-case'target':a=rand(8)+2;b=rand(8)+2;ans=a+b;opts=[a+' + '+b,(ans+1)+' + 0',(ans-1)+' + 0,(a*b+3)+' ÷ 1'];return q('TARGET '+ans,'Choose the expression that reaches the target.',opts,0);
-case'balance':a=rand(18)+3;b=rand(12)+2;return q('x + '+b+' = '+(a+b),'What value balances both sides?',[a-1,a,a+1,a+b].map(String),1);
-case'close':{let p=[12,15,18,20,25,30][rand(6)],v=[240,320,360,420,480,560][rand(6)];ans=p*v/100;return q(p+'% of '+v,'Choose the closest estimate.',[ans-10,ans-2,ans+4,ans+15].map(x=>String(Math.round(x))),1)}
-case'sequence':a=rand(5)+2;b=rand(4)+1;let m=2;ans=a*8+7*b;return q(a+' · '+(a*m+b)+' · '+(a*4+3*b)+' · ?','Rule: multiply by 2, then add '+b+'.',[ans-2,ans,ans+2,ans+4].map(String),1);
-case'factor':n=[24,30,36,42,48,54][rand(6)];ans=[2,3,5,7].find(x=>n%x===0);opts=['2','3','5','7'];return q('TARGET '+n,'Choose a factor that divides the target exactly.',opts,opts.indexOf(String(ans)));
-case'angle':ans=[30,45,60,90][rand(4)];return q('AIM: '+ans+'°','Which launch angle matches the target?',['30°','45°','60°','90°'],[30,45,60,90].indexOf(ans));
-case'venn':n=rand(18)+1;ans=n%2===0?'Even':prime(n)?'Prime':square(n)?'Square':'Odd';return q('SORT NUMBER '+n,'Which property is definitely true?',['Even','Prime','Square','Odd'],['Even','Prime','Square','Odd'].indexOf(ans));
-case'grid':return q('1 · 2 · ? · 4','A row must contain 1, 2, 3 and 4 exactly once.',['1','2','3','4'],2);
-case'snake':a=rand(8)+2;b=rand(8)+2;return q('MAZE GOAL: '+(a+b),'Your snake collected '+a+'. Which core completes the target?',[b-1,b,b+1,b+2].map(String),1);
-default:return q('MATCH THE CORES','Which pair merges into 4?',['2 + 2','2 + 4','4 + 4','2 + 8'],0);
-}}
+function makeQ(id){
+let a,b,n,ans,opts;
+switch(id){
+case 'target': a=rand(8)+2;b=rand(8)+2;ans=a+b;opts=[a+' + '+b,(ans+1)+' + 0',(ans-1)+' + 0',(a*b+3)+' ÷ 1'];return q('TARGET '+ans,'Choose the expression that reaches the target.',opts,0);
+case 'balance': a=rand(18)+3;b=rand(12)+2;return q('x + '+b+' = '+(a+b),'What value balances both sides?',[a-1,a,a+1,a+b].map(String),1);
+case 'close': {var p=[12,15,18,20,25,30][rand(6)],v=[240,320,360,420,480,560][rand(6)];ans=p*v/100;return q(p+'% of '+v,'Choose the closest estimate.',[ans-10,ans-2,ans+4,ans+15].map(x=>String(Math.round(x))),1);}
+case 'sequence': {a=rand(5)+2;b=rand(4)+1;var m=2;ans=a*8+7*b;return q(a+' · '+(a*m+b)+' · '+(a*4+3*b)+' · ?','Rule: multiply by 2, then add '+b+'.',[ans-2,ans,ans+2,ans+4].map(String),1);}
+case 'factor': n=[24,30,36,42,48,54][rand(6)];ans=[2,3,5,7].find(x=>n%x===0);opts=['2','3','5','7'];return q('TARGET '+n,'Choose a factor that divides the target exactly.',opts,opts.indexOf(String(ans)));
+case 'angle': ans=[30,45,60,90][rand(4)];return q('AIM: '+ans+'°','Which launch angle matches the target?',['30°','45°','60°','90°'],[30,45,60,90].indexOf(ans));
+case 'venn': n=rand(18)+1;ans=n%2===0?'Even':prime(n)?'Prime':square(n)?'Square':'Odd';return q('SORT NUMBER '+n,'Which property is definitely true?',['Even','Prime','Square','Odd'],['Even','Prime','Square','Odd'].indexOf(ans));
+case 'grid': return q('1 · 2 · ? · 4','A row must contain 1, 2, 3 and 4 exactly once.',['1','2','3','4'],2);
+case 'snake': a=rand(8)+2;b=rand(8)+2;return q('MAZE GOAL: '+(a+b),'Your snake collected '+a+'. Which core completes the target?',[b-1,b,b+1,b+2].map(String),1);
+default: return q('MATCH THE CORES','Which pair merges into 4?',['2 + 2','2 + 4','4 + 4','2 + 8'],0);
+}
+}
 function q(prompt,sub,choices,correct){return{prompt,sub,choices,correct}}
 function rand(n){return Math.floor(Math.random()*n)}
 function start(id){S.id=id;S.round=0;S.score=0;S.extra={};if(id==='merge')S.board=[2,0,2,0,0,4,0,0,0,0,2,0,0,0,0,0];draw()}
@@ -68,7 +72,17 @@ function wireAngle(){let s=$('#as'),target=[30,45,60,90][rand(4)];$('#av').textC
 function snake(){return '<div class="sub">Move through the neon maze. Reach the goal in three moves.</div><div class="track" id="track">🐍 ━ ◈ ━ ◈ ━ 🎯</div><div class="choices">'+['left','up','right','down'].map(v=>'<button class="choice" data-m="'+v+'">'+v.toUpperCase()+'</button>').join('')+'</div><div class="feedback" id="sf">Find the glowing core.</div>'}
 function wireSnake(){let count=0;app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{count++;$('#track').textContent='🐍　'.repeat(count)+'◈ ━ 🎯';$('#sf').textContent=count>=3?'You reached the core! Equation complete: 7 + 5 = 12.':'Moved '+b.dataset.m+'. Keep exploring.';if(count===3)reward()})}
 function venn(){let n=rand(18)+1;S.extra.n=n;return '<div class="sub">Classify the number into a mathematical set.</div><div class="prompt">'+n+'</div><div class="choices">'+['Even','Prime','Square','Odd'].map(v=>'<button class="choice" data-v="'+v+'">'+v+'</button>').join('')+'</div><div class="feedback" id="vf"></div>'}
-function wireVenn(){app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{let n=S.extra.n,v=b.dataset.v,ok=v==='Even'?n%2===0:v==='Prime'?prime(n):v==='Square'?square(n):n%2===1;$('#vf').textContent=ok?'Set matched! +10 XP':'Not this set. Try again.';if(ok){reward();app.querySelectorAll('[data-v]').forEach(x=>x.disabled=true)}})}
+function wireVenn(){
+app.querySelectorAll('[data-v]').forEach(function(button){
+button.onclick=function(){
+var n=S.extra.n,v=button.dataset.v;
+var ok=v==='Even'?n%2===0:v==='Prime'?prime(n):v==='Square'?square(n):n%2===1;
+$('#vf').textContent=ok?'Set matched! +10 XP':'Not this set. Try again.';
+if(ok){reward();app.querySelectorAll('[data-v]').forEach(function(x){x.disabled=true;});}
+};
+});
+}
 home();
 })();
+
 </script></body></html>
