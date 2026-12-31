@@ -1,0 +1,12 @@
+/* Dragon Duel game registration and its adjacent original helper code. */
+GAMES.push({id:'dragon',name:'Dragon Duel',icon:'🐉',desc:'Turn-based battle. Choose attacks and risk bigger questions.',c1:'#ff6a3d',c2:'#8a1c2b',
+start(st){let php=100,dmax=80+STAGE*18,dhp=dmax,focus=0,alive=true,turn=1,miss=0,nextHit=0,okc=0;
+ st.innerHTML=`<div class="arena"><div class="bars"><div>🛡️ HERO <span id="pt"></span><div class="hb"><b id="pb"></b></div></div><div>🐉 DRAGON<div class="hb red"><b id="db"></b></div></div></div><div class="dragon" id="dr">🐉</div></div><div class="msg" id="m"></div><div id="ui" style="width:min(480px,100%);text-align:center"></div>`;const m=$('#m'),ui=$('#ui');
+ const bars=()=>{$('#pb').style.width=Math.max(0,php)+'%';$('#db').style.width=Math.max(0,dhp/dmax*100)+'%';$('#pt').textContent=php+' HP · focus '+'◆'.repeat(focus)+'◇'.repeat(3-focus);api.hud('TURN '+turn)};
+ const A=[['⚔️ Strike','12 dmg · +1 focus · easy',1,'strike'],['🗡️ Slash','25 dmg · medium',2,'slash'],['🔥 Ultimate','50 dmg · needs 3 focus · hard',3,'ult'],['🧪 Heal','+25 HP · easy',1,'heal']];
+ function choose(){if(!alive)return;nextHit=rnd(7,11)+Math.floor(STAGE*.8)+G();msg(m,'The dragon is charging a '+nextHit+'-damage attack!');bars();ui.innerHTML='<div class="opts"></div>';const o=ui.firstChild;A.forEach(([n,d,t,k])=>{const b=document.createElement('button');b.className='btn act'+(k==='heal'?' cy':'');b.innerHTML=n+'<small>'+d+'</small>';b.disabled=k==='ult'&&focus<3;b.style.fontSize='16px';b.onclick=()=>{sfx.click();askPanel(ui,t,ok=>resolve(k,ok),n+'  ·  answer to act')};o.appendChild(b)})}
+ function resolve(k,ok){if(!alive)return;if(ok)okc++;const dr=$('#dr');if(ok){if(k==='heal'){php=Math.min(100,php+25);sfx.heal()}else{const dmg={strike:12,slash:25,ult:50}[k];dhp-=dmg;api.add(dmg);sfx.slash();dr.classList.remove('hit');void dr.offsetWidth;dr.classList.add('hit');api.burst(W/2,H*.3,k==='ult'?60:20);if(k==='strike')focus=Math.min(3,focus+1);if(k==='ult')focus=0}}else{miss++;msg(m,'Your attack failed!','bad')}
+  bars();if(dhp<=0){alive=false;return api.end(0,'Dragon slain','Your math was legendary.',acc(okc,miss))}
+  setTimeout(()=>{if(!alive)return;sfx.roar();dr.classList.remove('hit');dr.classList.remove('atk');void dr.offsetWidth;dr.classList.add('atk');php-=nextHit;sfx.bite();bars();if(php<=0){alive=false;return api.end(0,'Defeated','The dragon won this time.',Math.min(60,okc?acc(okc,miss):0))}turn++;setTimeout(choose,700)},500)}
+ choose();return()=>{alive=false}}});
+/* Kingdom Conquest */
