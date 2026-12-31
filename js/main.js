@@ -195,5 +195,16 @@ applyMot();renderTab();
 
 /* Register offline support when served over HTTPS or localhost. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+      .then(reg => { reg.update(); })
+      .catch(() => {});
+  });
+  /* When a new service worker takes over, reload once so the newest files are used. */
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
 }
