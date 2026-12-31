@@ -1,0 +1,13 @@
+/* Coordinate Battle game registration and its adjacent original helper code. */
+GAMES.push({id:'bat',name:'Coordinate Battle',icon:'🚢',desc:'Earn shots with math, then sink the hidden fleet.',c1:'#4da3ff',c2:'#1a3f9c',
+start(st){const N=[5,6,6,7][G()],sizes=[[2,3],[2,3,3],[2,3,3,4],[2,3,3,4]][G()],TURNS=Math.ceil(N*N*(.72-STAGE*.02));let turns=TURNS,phase='ask',alive=true,ships=[],shots={},ammo=0;
+ const L='ABCDEFG';for(const sz of sizes){for(;;){const h=Math.random()<.5,r=rnd(0,N-1-(h?0:sz-1)),c=rnd(0,N-1-(h?sz-1:0)),cells=Array.from({length:sz},(_,k)=>(r+(h?0:k))*N+c+(h?k:0));if(!cells.some(x=>ships.some(s=>s.cells.includes(x)))){ships.push({cells,sz});break}}}
+ st.innerHTML='<div class="bg2" id="bg2"></div><div id="pn" style="width:min(480px,100%);text-align:center"></div><div class="msg" id="m"></div>';const bg2=$('#bg2'),pn=$('#pn'),m=$('#m');bg2.style.gridTemplateColumns='repeat('+(N+1)+',1fr)';
+ const sunk=s=>s.cells.every(x=>shots[x]);
+ function draw(){bg2.innerHTML='<div class="bc lab"></div>'+[...Array(N)].map((_,c)=>`<div class="bc lab">${L[c]}</div>`).join('');for(let r=0;r<N;r++){bg2.insertAdjacentHTML('beforeend',`<div class="bc lab">${r+1}</div>`);for(let c=0;c<N;c++){const i=r*N+c,b=document.createElement('button'),sh=shots[i],sk=sh==='hit'&&ships.find(s=>s.cells.includes(i)&&sunk(s));b.className='bc'+(sk?' sunk':sh==='hit'?' hit':'')+(phase==='fire'&&!sh?' arm':'');b.textContent=sk?'⚓':sh==='hit'?'💥':sh==='miss'?'🌊':'';b.onclick=()=>fire(i,r,c);bg2.appendChild(b)}}api.hud('SHOTS LEFT '+turns+'   SHIPS '+ships.filter(s=>!sunk(s)).length+'/'+ships.length)}
+ function ask(){phase='ask';draw();askPanel(pn,G()<2?1:2,ok=>{turns--;if(ok){phase='fire';ammo=1;msg(m,'Loaded! Tap a coordinate to fire.','good');pn.innerHTML='<div class="q" style="font-size:20px">🎯 Choose your target</div>';sfx.sonar();draw()}else{msg(m,'Misfire! Turn lost.','bad');if(turns<=0)return fin();ask()}},'AMMO QUESTION')}
+ function fire(i,r,c){if(phase!=='fire'||shots[i])return;const hit=ships.some(s=>s.cells.includes(i));shots[i]=hit?'hit':'miss';phase='ask';if(hit){sfx.boom();api.add(15);api.burst(W/2,H*.35,20);const s=ships.find(s=>s.cells.includes(i));if(sunk(s)){api.add(25);sfx.cheer();msg(m,'You sank a ship of size '+s.sz+'! ('+L[c]+(r+1)+')','good')}else msg(m,'Hit at '+L[c]+(r+1)+'!','good')}else{sfx.splash();msg(m,'Miss at '+L[c]+(r+1),'bad')}
+  draw();if(ships.every(sunk))return fin(true);if(turns<=0)return fin();setTimeout(()=>alive&&ask(),500)}
+ function fin(w){alive=false;api.end(0,w?'Fleet destroyed':'Out of turns','You found '+ships.filter(sunk).length+' of '+ships.length+' ships.',w?70+30*turns/TURNS:Math.min(60,60*ships.filter(sunk).length/ships.length))}
+ ask();return()=>{alive=false}}});
+/* Code Vault */
