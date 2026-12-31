@@ -1,4 +1,8 @@
-const CACHE_NAME = 'mathverse-shell-v2';
+/* MathVerse service worker.
+   Bump VERSION on every deploy. Old caches are deleted, files are always requested from the
+   server first (bypassing the browser's HTTP cache), and the cache is used only when offline. */
+const VERSION = '2026-12-31-3';
+const CACHE_NAME = 'mathverse-shell-' + VERSION;
 const APP_SHELL = [
   './',
   './index.html',
@@ -35,28 +39,46 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => Promise.all(APP_SHELL.map(url =>
+        fetch(new Request(url, { cache: 'reload' })).then(res => res.ok ? cache.put(url, res) : null).catch(() => null)
+      )))
+  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-/* Network first, so a new deploy is picked up straight away; the cache is only the offline fallback. */
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }).catch(() => caches.match(request).then(hit => hit || caches.match('./index.html')))
+    fetch(request, { cache: 'no-store' })
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(request, { ignoreSearch: true }).then(hit =>
+          hit || (request.mode === 'navigate' ? caches.match('./index.html') : Response.error())
+        )
+      )
   );
 });
