@@ -1,0 +1,91 @@
+name: Build MathVerse Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "service-worker.js"
+      - "css/**"
+      - "js/**"
+      - "icons/**"
+      - "assets/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build standalone Android app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out MathVerse
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Capacitor and Three.js
+        run: |
+          cat > package.json <<'EOF'
+          {
+            "name": "mathverse-android",
+            "version": "1.0.0",
+            "private": true,
+            "description": "Standalone Android build of MathVerse",
+            "dependencies": {
+              "@capacitor/core": "^7.0.0",
+              "@capacitor/android": "^7.0.0",
+              "@capacitor/cli": "^7.0.0",
+              "three": "0.160.0"
+            }
+          }
+          EOF
+          npm install
+
+      - name: Prepare bundled web app
+        run: |
+          mkdir -p www/vendor
+          cp index.html manifest.json service-worker.js www/
+          cp -R css js icons assets www/
+          cp -R node_modules/three www/vendor/three
+          sed -i 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js#./vendor/three/build/three.module.js#g; s#https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/#./vendor/three/examples/jsm/#g' www/index.html
+
+      - name: Configure Capacitor
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.clintonomijeh.mathverse",
+            "appName": "MathVerse",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathVerse-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
